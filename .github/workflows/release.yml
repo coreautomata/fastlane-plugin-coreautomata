@@ -1,0 +1,37 @@
+# For the public fastlane-plugin-coreautomata repository (not active in the CLI repository).
+# Publishes the gem to RubyGems with trusted publishing (no API key) when a v* tag is pushed.
+# Set up the (pending) trusted publisher on rubygems.org for this repository and workflow first.
+# Every action is pinned to a full commit SHA (the version in the comment) and this job restores
+# no dependency cache, so a moved tag or a cache written by another workflow cannot change what
+# runs with the gem's publishing identity. Update the pins deliberately (for example with
+# Dependabot), checking each new commit.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    environment: rubygems
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 24
+      - uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f # v1.345.0
+        with:
+          ruby-version: "3.3"
+          bundler-cache: false
+      - name: Install the development gems
+        run: bundle install
+      - name: rspec and rubocop
+        run: bundle exec rake
+      - uses: rubygems/release-gem@2654a0fe0dc39725c07fe84d7fe863a084f2424e # v1.5.0

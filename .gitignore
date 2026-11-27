@@ -1,0 +1,9 @@
+*.gem
+Gemfile.lock
+.DS_Store
+pkg/
+coverage
+test-results
+fastlane/README.md
+fastlane/report.xml
+fastlane/test_output

@@ -1,0 +1,18 @@
+# Sample lanes for developing the plugin. They talk to a local fake CoreAutomata API, never the
+# real service: start it with `node test/fake-api.mjs` from this repository's root, then
+#   COREAUTOMATA_API_BASE=http://127.0.0.1:<port> COREAUTOMATA_API_KEY=<any value starting with cai_> \
+#     bundle exec fastlane android smoke project:pass
+# The fake's project id picks the scenario: pass, fail, device-error, not-started, bad-key, slow.
+
+platform :android do
+  desc "Run the smoke cases and print the result"
+  lane :smoke do |options|
+    result = coreautomata_run(
+      project: options[:project] || "pass",
+      smoke: true,
+      timeout: options[:timeout],
+      cli_package: ENV["COREAUTOMATA_CLI_PACKAGE"] || Fastlane::Helper::CoreautomataHelper::DEFAULT_CLI_PACKAGE
+    )
+    UI.message("status=#{result[:status]} board=#{lane_context[SharedValues::COREAUTOMATA_BOARD_URL]}")
+  end
+end
