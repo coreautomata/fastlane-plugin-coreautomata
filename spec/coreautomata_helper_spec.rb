@@ -19,7 +19,7 @@ describe Fastlane::Helper::CoreautomataHelper do
   describe '.cli_args' do
     it 'builds one argv element per value and never includes the key' do
       args = helper.cli_args({
-        project: "proj-1",
+                               project: "proj-1",
         tag: ["smoke", "login"],
         app: "build/app release.apk",
         devices: "pixel-7,pixel-8",
@@ -31,14 +31,14 @@ describe Fastlane::Helper::CoreautomataHelper do
         queue_timeout: 60,
         idempotency_key: "release-42",
         api_key: ['cai', 'should_never_appear'].join('_')
-      }, outputs_file: "/tmp/out.env")
+                             }, outputs_file: "/tmp/out.env")
       expect(args).to eq([
-        "run", "--project", "proj-1", "--devices", "pixel-7,pixel-8", "--fail-on", "never",
-        "--junit", "fastlane/test_output/coreautomata-junit.xml", "--outputs-file", "/tmp/out.env",
-        "--summary-md", "fastlane/test_output/coreautomata-summary.md",
-        "--tag", "smoke,login", "--app", "build/app release.apk", "--wait",
-        "--timeout", "1200", "--queue-timeout", "60", "--idempotency-key", "release-42"
-      ])
+                           "run", "--project", "proj-1", "--devices", "pixel-7,pixel-8", "--fail-on", "never",
+                           "--junit", "fastlane/test_output/coreautomata-junit.xml", "--outputs-file", "/tmp/out.env",
+                           "--summary-md", "fastlane/test_output/coreautomata-summary.md",
+                           "--tag", "smoke,login", "--app", "build/app release.apk", "--wait",
+                           "--timeout", "1200", "--queue-timeout", "60", "--idempotency-key", "release-42"
+                         ])
       expect(args.join(" ")).not_to include("cai_")
       expect(args).not_to include("--api-key")
     end

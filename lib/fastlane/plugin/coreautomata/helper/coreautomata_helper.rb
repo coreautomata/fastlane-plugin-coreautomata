@@ -45,7 +45,7 @@ module Fastlane
 
       # A list option (Array or comma-separated String) as the CLI's comma-separated form.
       def self.list(value)
-        value.kind_of?(Array) ? value.map(&:to_s).join(",") : value.to_s
+        value.is_a?(Array) ? value.map(&:to_s).join(",") : value.to_s
       end
 
       # The `coreautomata run` arguments. Every value is its own argv element; nothing goes

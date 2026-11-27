@@ -52,26 +52,26 @@ describe Fastlane::Actions::CoreautomataRunAction do
 
   it 'maps exit 1 to a test failure and still sets the lane context' do
     stub_cli(1, outputs("failed", failed: 1))
-    expect { run_lane('project: "proj-1", tag: "smoke"') }.to raise_error { |e|
+    expect { run_lane('project: "proj-1", tag: "smoke"') }.to(raise_error do |e|
       expect(e.class).to eq(FastlaneCore::Interface::FastlaneTestFailure)
       expect(e.message).to include("1 test case(s) failed")
-    }
+    end)
     expect(Fastlane::Actions.lane_context[Fastlane::Actions::SharedValues::COREAUTOMATA_RUN_STATUS]).to eq("failed")
   end
 
   it 'maps exit 2 to a user error' do
     stub_cli(2, outputs("not_started", run_id: ""))
-    expect { run_lane('project: "proj-1", smoke: true') }.to raise_error { |e|
+    expect { run_lane('project: "proj-1", smoke: true') }.to(raise_error do |e|
       expect(e.class).to eq(FastlaneCore::Interface::FastlaneError)
-    }
+    end)
   end
 
   [3, 4].each do |code|
     it "maps exit #{code} to a build failure" do
       stub_cli(code, outputs("error"))
-      expect { run_lane('project: "proj-1", smoke: true') }.to raise_error { |e|
+      expect { run_lane('project: "proj-1", smoke: true') }.to(raise_error do |e|
         expect(e.class).to eq(FastlaneCore::Interface::FastlaneBuildFailure)
-      }
+      end)
     end
   end
 

@@ -20,9 +20,7 @@ module Fastlane
       def self.run(params)
         helper = Helper::CoreautomataHelper
         api_key = params[:api_key].to_s
-        if helper.blank?(api_key)
-          UI.user_error!("Set COREAUTOMATA_API_KEY (or the api_key option) to a CoreAutomata API key with the read and run scopes.")
-        end
+        UI.user_error!("Set COREAUTOMATA_API_KEY (or the api_key option) to a CoreAutomata API key with the read and run scopes.") if helper.blank?(api_key)
 
         version = helper.node_version
         unless version && helper.node_version_ok?(version)
@@ -51,7 +49,7 @@ module Fastlane
       rescue Errno::ENOENT => e
         UI.user_error!("Could not start npx (#{e.message}). CoreAutomata needs Node.js 20.3 or newer with npx on PATH.")
       ensure
-        outputs.unlink if outputs
+        outputs&.unlink
       end
 
       # `app`, or with `upload_app` the APK or IPA that gradle or gym built earlier in this lane.
@@ -63,9 +61,7 @@ module Fastlane
         context = Actions.lane_context
         built = context[SharedValues::GRADLE_APK_OUTPUT_PATH] if SharedValues.const_defined?(:GRADLE_APK_OUTPUT_PATH)
         built ||= context[SharedValues::IPA_OUTPUT_PATH] if SharedValues.const_defined?(:IPA_OUTPUT_PATH)
-        if Helper::CoreautomataHelper.blank?(built)
-          UI.user_error!("upload_app: no APK or IPA from gradle or gym in this lane. Build first, or set app to the file.")
-        end
+        UI.user_error!("upload_app: no APK or IPA from gradle or gym in this lane. Build first, or set app to the file.") if Helper::CoreautomataHelper.blank?(built)
         built
       end
 
@@ -111,8 +107,11 @@ module Fastlane
         end
       end
 
+      # Call it directly: UI forwards to the shell through method_missing, so asking UI whether
+      # it responds to build_failure! says no even though it works. fastlane 2.220 and newer
+      # (the gemspec floor) always has it.
       def self.build_failure!(message)
-        UI.respond_to?(:build_failure!) ? UI.build_failure!(message) : UI.user_error!(message)
+        UI.build_failure!(message)
       end
 
       #####################################################
